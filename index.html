@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عارض وتعديل السكريبت</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    button.copied {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .time {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .editable {
+      outline: none;
+      line-height: 1.75;
+      font-size: 1rem;
+      border-radius: 6px;
+      padding: 4px;
+    }
+
+    .editable:focus {
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="title" class="editable" contenteditable="true">3 ثواني تغيّر نتيجة الجيم (أو المذاكرة)</h1>
+      <div class="actions">
+        <button id="toggleEditBtn" type="button">إيقاف التعديل</button>
+        <button id="resetBtn" type="button">إعادة ضبط</button>
+        <button id="copyBtn" class="primary" type="button">نسخ السكريبت</button>
+      </div>
+    </header>
+
+    <div class="hint" id="hint">اضغط على أي فقرة لتعديلها مباشرة، ثم استخدم «نسخ السكريبت».</div>
+
+    <main id="scriptList">
+      <section class="card">
+        <span class="time">الهوك (0–5 ث)</span>
+        <div class="editable" contenteditable="true">أغلب الناس بتخسر مش عشان ناقصها مهارة… لأ، عشان بتاخد قرارات متأخرة في أول 3 ثواني.</div>
+      </section>
+
+      <section class="card">
+        <span class="time">النقطة 1 – التمركز (5–20 ث)</span>
+        <div class="editable" contenteditable="true">متدخلش مكان مكشوف وأنت مش ضامن زاوية الهروب. دايماً خلي فيه غطاء قريب وخط رجعة واضح.</div>
+      </section>
+
+      <section class="card">
+        <span class="time">النقطة 2 – الهدوء والصوت (20–35 ث)</span>
+        <div class="editable" contenteditable="true">الاستعجال بيضيع التركيز. اسمع كويس، حدد مكان الخصم أو المشكلة، وبعدين اتحرك.</div>
+      </section>
+
+      <section class="card">
+        <span class="time">النقطة 3 – المراجعة السريعة (35–50 ث)</span>
+        <div class="editable" contenteditable="true">بعد كل جولة أو درس، اسأل نفسك: إيه الغلطة الوحيدة اللي لو اتصلحت كانت هتفرق؟</div>
+      </section>
+
+      <section class="card">
+        <span class="time">الختام / CTA (50–60 ث)</span>
+        <div class="editable" contenteditable="true">اكتب في الكومنتات أكتر حاجة بتوقعك، ولو عجبك الأسلوب اعمل لايك واشتراك للجزء الجاي.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const toggleEditBtn = document.getElementById('toggleEditBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const hint = document.getElementById('hint');
+    const scriptList = document.getElementById('scriptList');
+    const initialHTML = scriptList.innerHTML;
+    const initialTitle = document.getElementById('title').textContent;
+
+    let editing = true;
+
+    function getEditables() {
+      return [...document.querySelectorAll('.editable')];
+    }
+
+    toggleEditBtn.addEventListener('click', () => {
+      editing = !editing;
+      getEditables().forEach((el) => el.setAttribute('contenteditable', editing));
+      toggleEditBtn.textContent = editing ? 'إيقاف التعديل' : 'تفعيل التعديل';
+      hint.textContent = editing
+        ? 'اضغط على أي فقرة لتعديلها مباشرة، ثم استخدم «نسخ السكريبت».'
+        : 'وضع القراءة مفعّل. اضغط «تفعيل التعديل» لتغيير النصوص.';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      document.getElementById('title').textContent = initialTitle;
+      scriptList.innerHTML = initialHTML;
+      editing = true;
+      toggleEditBtn.textContent = 'إيقاف التعديل';
+      hint.textContent = 'تمت إعادة ضبط السكريبت.';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const title = document.getElementById('title').textContent.trim();
+      const blocks = [...document.querySelectorAll('#scriptList .card')].map((card) => {
+        const time = card.querySelector('.time').textContent.trim();
+        const body = card.querySelector('.editable').textContent.trim();
+        return `${time}:\n${body}`;
+      });
+      const fullText = `${title}\n\n${blocks.join('\n\n')}`;
+
+      try {
+        await navigator.clipboard.writeText(fullText);
+        copyBtn.textContent = 'تم النسخ ✓';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'نسخ السكريبت';
+          copyBtn.classList.remove('copied');
+        }, 1800);
+      } catch {
+        alert('تعذر النسخ التلقائي؛ حدد النص يدوياً.');
+      }
+    });
+  </script>
+</body>
+</html>
