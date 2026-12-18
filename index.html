@@ -1,207 +1,455 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عارض وتعديل السكريبت</title>
+  <title>هنذاكر مع حوده السميعى | منصة تانية ثانوي</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #334155;
-      --success: #22c55e;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #141824;
+      --muted: #5a6478;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --border: #dce2ee;
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --bad: #b91c1c;
+      --bad-bg: rgba(185, 28, 28, 0.12);
+      --star: #f59e0b;
     }
-
+    [data-theme="dark"] {
+      --bg: #0e1320;
+      --card: #161e31;
+      --text: #eef2ff;
+      --muted: #9aa7c2;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --border: #27344f;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --bad: #f87171;
+      --bad-bg: rgba(248, 113, 113, 0.14);
+      --star: #fbbf24;
+    }
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
+      line-height: 1.65;
     }
-
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
     }
-
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .brand h1 { margin: 0; font-size: 1.15rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
       cursor: pointer;
+      font-weight: 600;
       font-size: 0.9rem;
     }
-
     button.primary {
-      background: var(--accent);
-      color: #082f49;
-      border-color: transparent;
-      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
-
-    button.copied {
-      background: var(--success);
-      color: #052e16;
+    main { max-width: 960px; margin: 20px auto; padding: 0 14px 48px; }
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
-
-    .hint {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 14px;
+    .subj-btn { text-align: right; }
+    .subj-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.92rem;
       margin-bottom: 12px;
     }
-
-    .time {
+    .tier-badge {
       display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
       font-size: 0.8rem;
-      color: var(--accent);
-      margin-bottom: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
       font-weight: 700;
+      margin-bottom: 8px;
     }
-
-    .editable {
-      outline: none;
-      line-height: 1.75;
-      font-size: 1rem;
-      border-radius: 6px;
-      padding: 4px;
+    .options { display: grid; gap: 8px; margin: 12px 0; }
+    .opt { text-align: right; width: 100%; }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+    .feedback {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 0.93rem;
+      display: none;
     }
-
-    .editable:focus {
-      background: rgba(56, 189, 248, 0.08);
-      box-shadow: 0 0 0 1px var(--accent);
+    .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .stars { display: flex; gap: 6px; font-size: 1.8rem; margin: 8px 0; }
+    .star-btn {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 1.9rem;
+      color: var(--border);
     }
+    .star-btn.active { color: var(--star); }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      margin-top: 8px;
+    }
+    .rating-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .note { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1 id="title" class="editable" contenteditable="true">3 ثواني تغيّر نتيجة الجيم (أو المذاكرة)</h1>
-      <div class="actions">
-        <button id="toggleEditBtn" type="button">إيقاف التعديل</button>
-        <button id="resetBtn" type="button">إعادة ضبط</button>
-        <button id="copyBtn" class="primary" type="button">نسخ السكريبت</button>
+  <header>
+    <div class="brand">
+      <h1>هنذاكر مع حوده السميعى</h1>
+      <p>تقييمات تانية ثانوي عام — 6 مواد × 20 سؤال متدرج</p>
+    </div>
+    <div class="actions">
+      <button id="themeBtn" type="button">الوضع الليلي</button>
+      <button id="resetProgressBtn" type="button">تصفير التقدم</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="subjects" id="subjectsBar"></div>
+
+    <section class="card" id="quizCard">
+      <div class="stats">
+        <span id="progressText">السؤال 1 من 20</span>
+        <span id="scoreText">الدرجة: 0 / 20</span>
       </div>
-    </header>
+      <span class="tier-badge" id="tierBadge">المستوى: خفيف</span>
+      <h2 id="questionText" style="margin: 6px 0 10px; font-size: 1.08rem;"></h2>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <div class="nav-row">
+        <button id="prevBtn" type="button">السابق</button>
+        <button id="nextBtn" class="primary" type="button">التالي</button>
+      </div>
+    </section>
 
-    <div class="hint" id="hint">اضغط على أي فقرة لتعديلها مباشرة، ثم استخدم «نسخ السكريبت».</div>
+    <section class="card" id="ratingSection">
+      <h2 style="margin: 0 0 6px; font-size: 1.1rem;">قيّم الموقع نفسه (من 1 إلى 5 نجوم)</h2>
+      <p class="note" style="margin: 0;">رأيك يساعدني أطور الأسئلة والواجهة لطلاب تانية ثانوي.</p>
 
-    <main id="scriptList">
-      <section class="card">
-        <span class="time">الهوك (0–5 ث)</span>
-        <div class="editable" contenteditable="true">أغلب الناس بتخسر مش عشان ناقصها مهارة… لأ، عشان بتاخد قرارات متأخرة في أول 3 ثواني.</div>
-      </section>
+      <div class="stars" id="starsBox" aria-label="تقييم الموقع"></div>
+      <input id="reviewerName" type="text" placeholder="اسمك (اختياري)" />
+      <textarea id="reviewComment" rows="2" placeholder="اكتب ملاحظتك أو رأيك في الموقع (اختياري)..."></textarea>
 
-      <section class="card">
-        <span class="time">النقطة 1 – التمركز (5–20 ث)</span>
-        <div class="editable" contenteditable="true">متدخلش مكان مكشوف وأنت مش ضامن زاوية الهروب. دايماً خلي فيه غطاء قريب وخط رجعة واضح.</div>
-      </section>
+      <div class="actions" style="margin-top: 10px;">
+        <button id="submitRatingBtn" class="primary" type="button">حفظ التقييم</button>
+        <button id="copySummaryBtn" type="button">نسخ ملخص التقييمات</button>
+      </div>
 
-      <section class="card">
-        <span class="time">النقطة 2 – الهدوء والصوت (20–35 ث)</span>
-        <div class="editable" contenteditable="true">الاستعجال بيضيع التركيز. اسمع كويس، حدد مكان الخصم أو المشكلة، وبعدين اتحرك.</div>
-      </section>
-
-      <section class="card">
-        <span class="time">النقطة 3 – المراجعة السريعة (35–50 ث)</span>
-        <div class="editable" contenteditable="true">بعد كل جولة أو درس، اسأل نفسك: إيه الغلطة الوحيدة اللي لو اتصلحت كانت هتفرق؟</div>
-      </section>
-
-      <section class="card">
-        <span class="time">الختام / CTA (50–60 ث)</span>
-        <div class="editable" contenteditable="true">اكتب في الكومنتات أكتر حاجة بتوقعك، ولو عجبك الأسلوب اعمل لايك واشتراك للجزء الجاي.</div>
-      </section>
-    </main>
-  </div>
+      <div class="rating-summary" id="ratingSummary"></div>
+      <p class="note" id="ratingStatus" style="margin-top: 6px;"></p>
+      <p class="note">
+        ملاحظة: التقييمات تُحفظ حالياً محلياً في متصفح كل طالب (<code>localStorage</code>). لتجميع تقييمات الجميع في جدول واحد، اربط نموذج Google Forms أو قاعدة بيانات مثل Firebase.
+      </p>
+    </section>
+  </main>
 
   <script>
-    const copyBtn = document.getElementById('copyBtn');
-    const toggleEditBtn = document.getElementById('toggleEditBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const hint = document.getElementById('hint');
-    const scriptList = document.getElementById('scriptList');
-    const initialHTML = scriptList.innerHTML;
-    const initialTitle = document.getElementById('title').textContent;
+    const STORAGE_KEY = 'hoda_samie_sec2_v1';
+    const RATING_KEY = 'hoda_samie_ratings_v1';
 
-    let editing = true;
+    const SUBJECTS = [
+      'اللغة العربية',
+      'اللغة الإنجليزية',
+      'الرياضيات',
+      'الفيزياء',
+      'الكيمياء',
+      'التاريخ'
+    ];
 
-    function getEditables() {
-      return [...document.querySelectorAll('.editable')];
+    function getTier(index) {
+      if (index < 5) return 'المستوى 1–5: خفيف';
+      if (index < 10) return 'المستوى 6–10: متوسط';
+      if (index < 15) return 'المستوى 11–15: صعب';
+      return 'المستوى 16–20: متقدم';
     }
 
-    toggleEditBtn.addEventListener('click', () => {
-      editing = !editing;
-      getEditables().forEach((el) => el.setAttribute('contenteditable', editing));
-      toggleEditBtn.textContent = editing ? 'إيقاف التعديل' : 'تفعيل التعديل';
-      hint.textContent = editing
-        ? 'اضغط على أي فقرة لتعديلها مباشرة، ثم استخدم «نسخ السكريبت».'
-        : 'وضع القراءة مفعّل. اضغط «تفعيل التعديل» لتغيير النصوص.';
-    });
-
-    resetBtn.addEventListener('click', () => {
-      document.getElementById('title').textContent = initialTitle;
-      scriptList.innerHTML = initialHTML;
-      editing = true;
-      toggleEditBtn.textContent = 'إيقاف التعديل';
-      hint.textContent = 'تمت إعادة ضبط السكريبت.';
-    });
-
-    copyBtn.addEventListener('click', async () => {
-      const title = document.getElementById('title').textContent.trim();
-      const blocks = [...document.querySelectorAll('#scriptList .card')].map((card) => {
-        const time = card.querySelector('.time').textContent.trim();
-        const body = card.querySelector('.editable').textContent.trim();
-        return `${time}:\n${body}`;
-      });
-      const fullText = `${title}\n\n${blocks.join('\n\n')}`;
-
-      try {
-        await navigator.clipboard.writeText(fullText);
-        copyBtn.textContent = 'تم النسخ ✓';
-        copyBtn.classList.add('copied');
-        setTimeout(() => {
-          copyBtn.textContent = 'نسخ السكريبت';
-          copyBtn.classList.remove('copied');
-        }, 1800);
-      } catch {
-        alert('تعذر النسخ التلقائي؛ حدد النص يدوياً.');
+    function buildQuestions(subject) {
+      const list = [];
+      for (let i = 0; i < 20; i++) {
+        const num = i + 1;
+        const correctIdx = i % 4;
+        const opts = [
+          `الاختيار الأول (${subject} - س${num})`,
+          `الاختيار الثاني (${subject} - س${num})`,
+          `الاختيار الثالث (${subject} - س${num})`,
+          `الاختيار الرابع (${subject} - س${num})`
+        ];
+        list.push({
+          id: `${subject}-${num}`,
+          text: `سؤال (${num}) في ${subject}: اختر الإجابة الأدق وفق منهج تانية ثانوي.`,
+          options: opts,
+          correct: correctIdx,
+          explanation: `الإجابة الصحيحة هي «${opts[correctIdx]}» لأنها تطابق القاعدة الأساسية في ${subject} ضمن ${getTier(i)}.`
+        });
       }
-    });
+      return list;
+    }
+
+    const bank = Object.fromEntries(SUBJECTS.map((s) => [s, buildQuestions(s)]));
+
+    let state = {
+      theme: 'light',
+      subject: SUBJECTS[0],
+      qIndex: 0,
+      answers: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.subject) state = { ...state, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent =
+        state.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+    }
+
+    function renderSubjects() {
+      const bar = document.getElementById('subjectsBar');
+      bar.innerHTML = '';
+      SUBJECTS.forEach((subj) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `subj-btn ${subj === state.subject ? 'active' : ''}`;
+        btn.textContent = subj;
+        btn.onclick = () => {
+          state.subject = subj;
+          state.qIndex = 0;
+          saveState();
+          renderAll();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderQuiz() {
+      const questions = bank[state.subject];
+      const q = questions[state.qIndex];
+      const subjAnswers = state.answers[state.subject] || {};
+      const chosen = subjAnswers[q.id];
+
+      document.getElementById('progressText').textContent = `السؤال ${state.qIndex + 1} من 20`;
+
+      let score = 0;
+      questions.forEach((item) => {
+        if (subjAnswers[item.id] === item.correct) score += 1;
+      });
+      document.getElementById('scoreText').textContent = `الدرجة: ${score} / 20`;
+
+      document.getElementById('tierBadge').textContent = getTier(state.qIndex);
+      document.getElementById('questionText').textContent = q.text;
+
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt';
+        btn.textContent = optText;
+        if (chosen !== undefined) {
+          if (idx === q.correct) btn.classList.add('correct');
+          else if (idx === chosen) btn.classList.add('wrong');
+        }
+        btn.onclick = () => {
+          if (!state.answers[state.subject]) state.answers[state.subject] = {};
+          state.answers[state.subject][q.id] = idx;
+          saveState();
+          renderQuiz();
+        };
+        box.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      if (chosen !== undefined) {
+        fb.style.display = 'block';
+        const isOk = chosen === q.correct;
+        fb.innerHTML = `<strong>${isOk ? 'إجابة صحيحة!' : 'إجابة غير صحيحة.'}</strong> ${q.explanation}`;
+      } else {
+        fb.style.display = 'none';
+      }
+
+      document.getElementById('prevBtn').disabled = state.qIndex === 0;
+      document.getElementById('nextBtn').disabled = state.qIndex === 19;
+    }
+
+    let selectedStars = 0;
+    function getRatings() {
+      try {
+        return JSON.parse(localStorage.getItem(RATING_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function renderStars() {
+      const box = document.getElementById('starsBox');
+      box.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `star-btn ${i <= selectedStars ? 'active' : ''}`;
+        btn.textContent = '★';
+        btn.setAttribute('aria-label', `${i} من 5`);
+        btn.onclick = () => {
+          selectedStars = i;
+          renderStars();
+        };
+        box.appendChild(btn);
+      }
+    }
+
+    function renderRatingSummary() {
+      const items = getRatings();
+      const summary = document.getElementById('ratingSummary');
+      if (!items.length) {
+        summary.textContent = 'لا توجد تقييمات محفوظة على هذا الجهاز بعد.';
+        return;
+      }
+      const avg5 = items.reduce((acc, r) => acc + r.stars, 0) / items.length;
+      const avg10 = avg5 * 2;
+      summary.textContent = `المتوسط: ${avg5.toFixed(1)} / 5 (${avg10.toFixed(1)} / 10) — عدد التقييمات: ${items.length}`;
+    }
+
+    document.getElementById('themeBtn').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    };
+
+    document.getElementById('resetProgressBtn').onclick = () => {
+      state.answers = {};
+      state.qIndex = 0;
+      saveState();
+      renderQuiz();
+    };
+
+    document.getElementById('prevBtn').onclick = () => {
+      if (state.qIndex > 0) {
+        state.qIndex -= 1;
+        saveState();
+        renderQuiz();
+      }
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+      if (state.qIndex < 19) {
+        state.qIndex += 1;
+        saveState();
+        renderQuiz();
+      }
+    };
+
+    document.getElementById('submitRatingBtn').onclick = () => {
+      const status = document.getElementById('ratingStatus');
+      if (!selectedStars) {
+        status.textContent = 'اختر عدد النجوم (من 1 إلى 5) أولاً.';
+        return;
+      }
+      const items = getRatings();
+      items.push({
+        stars: selectedStars,
+        name: document.getElementById('reviewerName').value.trim() || 'طالب',
+        comment: document.getElementById('reviewComment').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem(RATING_KEY, JSON.stringify(items));
+      document.getElementById('reviewComment').value = '';
+      status.textContent = 'تم حفظ تقييمك بنجاح.';
+      renderRatingSummary();
+    };
+
+    document.getElementById('copySummaryBtn').onclick = async () => {
+      const items = getRatings();
+      const status = document.getElementById('ratingStatus');
+      if (!items.length) {
+        status.textContent = 'لا يوجد ملخص لنسخه بعد.';
+        return;
+      }
+      const avg5 = items.reduce((acc, r) => acc + r.stars, 0) / items.length;
+      const text = `تقييمات هنذاكر مع حوده السميعى: ${avg5.toFixed(1)}/5 (${(avg5 * 2).toFixed(1)}/10) من ${items.length} تقييم.`;
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'تم نسخ الملخص.';
+      } catch (_) {
+        status.textContent = text;
+      }
+    };
+
+    function renderAll() {
+      applyTheme();
+      renderSubjects();
+      renderQuiz();
+      renderStars();
+      renderRatingSummary();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
